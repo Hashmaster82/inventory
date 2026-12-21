@@ -44,6 +44,8 @@ def sync_dependencies():
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"Не удалось обновить зависимости ({exc}). Повторим при следующем запуске.",
               flush=True)
+        if not marker.exists():
+            sys.exit(1)
 
 
 if __name__ == "__main__":
