@@ -1,9 +1,10 @@
 @echo off
-REM Активация виртуального окружения (если используется)
-REM call venv\Scripts\activate.bat
-
-REM Установка пакетов из requirements.txt
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-
-pause
+setlocal
+cd /d "%~dp0" || exit /b 1
+if not exist ".venv\Scripts\python.exe" python -m venv .venv
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if errorlevel 1 (
+    pause
+    exit /b 1
+)

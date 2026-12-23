@@ -1,0 +1,32 @@
+name: Windows
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python -X utf8 -m unittest discover -v
+      - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          .\packaging\build.bat
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          .\dist\Inventory\Inventory.exe --smoke-test | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Smoke test failed' }
+          if (!(Test-Path dist\*.msi)) { throw 'Installer missing' }
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: Inventory-Windows
+          path: dist/*.msi
+          if-no-files-found: error
