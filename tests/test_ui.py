@@ -86,7 +86,8 @@ class UI(unittest.TestCase):
                     patch("inventory.actions.QMessageBox.information"),
                 ):
                     w.move_database()
-                self.assertEqual(w.store.path, folder / "inventory.sqlite3")
+                # Windows TEMP may use an 8.3 alias such as RUNNER~1.
+                self.assertTrue(w.store.path.samefile(folder / "inventory.sqlite3"))
                 self.assertEqual(settings.value("database"), str(w.store.path))
                 self.assertEqual(w.store.rows("select number from items"), [{"number": "ИТ-25"}])
                 w.store.batch([1], {"location": "105"})
